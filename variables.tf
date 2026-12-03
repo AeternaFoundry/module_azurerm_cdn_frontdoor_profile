@@ -64,10 +64,42 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cdn_frontdoor_profiles : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_profiles : (
+        v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_profiles : (
         v.response_timeout_seconds == null || (v.response_timeout_seconds >= 16 && v.response_timeout_seconds <= 240)
       )
     ])
     error_message = "must be between 16 and 240"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_profiles : (
+        contains(["Premium_AzureFrontDoor", "Standard_AzureFrontDoor"], v.sku_name)
+      )
+    ])
+    error_message = "must be one of: Premium_AzureFrontDoor, Standard_AzureFrontDoor"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_profiles : (
+        v.log_scrubbing_rule == null || alltrue([for item in v.log_scrubbing_rule : (contains(["QueryStringArgNames", "RequestIPAddress", "RequestUri"], item.match_variable))])
+      )
+    ])
+    error_message = "must be one of: QueryStringArgNames, RequestIPAddress, RequestUri"
   }
   validation {
     condition = alltrue([
@@ -77,6 +109,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 10 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
