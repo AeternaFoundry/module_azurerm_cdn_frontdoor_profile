@@ -21,5 +21,15 @@ resource "azurerm_cdn_frontdoor_profile" "cdn_frontdoor_profiles" {
       match_variable = log_scrubbing_rule.value.match_variable
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
