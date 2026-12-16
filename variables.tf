@@ -86,7 +86,15 @@ EOT
         v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
       )
     ])
-    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
+    error_message = "must be one of: \"UserAssigned\", \"SystemAssigned\", \"SystemAssigned, UserAssigned\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_profiles : (
+        v.identity == null || (v.identity.identity_ids == null || (alltrue([for x in v.identity.identity_ids : can(regex("^(/[^/]+/[^/]+)+$", x))])))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -102,7 +110,7 @@ EOT
         contains(["Premium_AzureFrontDoor", "Standard_AzureFrontDoor"], v.sku_name)
       )
     ])
-    error_message = "must be one of: Premium_AzureFrontDoor, Standard_AzureFrontDoor"
+    error_message = "must be one of: \"Premium_AzureFrontDoor\", \"Standard_AzureFrontDoor\""
   }
   validation {
     condition = alltrue([
@@ -110,7 +118,7 @@ EOT
         v.log_scrubbing_rule == null || alltrue([for item in v.log_scrubbing_rule : (contains(["QueryStringArgNames", "RequestIPAddress", "RequestUri"], item.match_variable))])
       )
     ])
-    error_message = "must be one of: QueryStringArgNames, RequestIPAddress, RequestUri"
+    error_message = "must be one of: \"QueryStringArgNames\", \"RequestIPAddress\", \"RequestUri\""
   }
   validation {
     condition = alltrue([
@@ -120,6 +128,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
